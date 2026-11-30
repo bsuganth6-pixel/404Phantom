@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found (404): The Last Transmission</title>
+<meta name="description" content="This page went off the air. Tune the receiver to recover the last transmission, or return home.">
+<meta name="theme-color" content="#05070d">
+<script>
+  // Small independent fallback keeps the arrival screen accessible even if 404.js fails.
+  (() => {
+    const html = document.documentElement;
+    const reveal = () => {
+      if (!html.classList.contains('intro-enabled') || html.classList.contains('intro-done')) return;
+      const gate = document.getElementById('introGate');
+      const stage = document.getElementById('stage');
+      const focusWasInGate = Boolean(gate && gate.contains(document.activeElement));
+      html.classList.add('intro-done');
+      if (gate) { gate.classList.add('is-opening'); gate.setAttribute('aria-hidden', 'true'); }
+      if (stage) {
+        stage.inert = false;
+        stage.removeAttribute('aria-hidden');
+        if (focusWasInGate) {
+          try { stage.focus({ preventScroll: true }); }
+          catch (_) { stage.focus(); }
+        }
+      }
+    };
+    document.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target.closest('#skipIntro') : null;
+      if (target) reveal();
+    });
+    try {
+      const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (!motion.matches) {
+        html.classList.add('intro-enabled');
+        const onMotionChange = (event) => { if (event.matches) reveal(); };
+        if (typeof motion.addEventListener === 'function') motion.addEventListener('change', onMotionChange);
+        else if (typeof motion.addListener === 'function') motion.addListener(onMotionChange);
+        // A short-lived check also covers embedded browsers that update matches
+        // without firing MediaQueryList change events.
+        const watchMotion = () => {
+          if (html.classList.contains('intro-done')) return;
+          if (motion.matches) { reveal(); return; }
+          window.setTimeout(watchMotion, 150);
+        };
+        window.setTimeout(watchMotion, 150);
+        window.setTimeout(reveal, 3600);
+      }
+    } catch (_) { /* Keep the standard 404 visible if feature detection fails. */ }
+  })();
+</script>
+<link rel="icon" href="/404-assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/404.css">
+</head>
+<body>
+<section class="intro-gate" id="introGate" aria-labelledby="introTitle">
+  <div class="intro-stars" aria-hidden="true"></div>
+  <div class="intro-panel">
+    <p class="intro-kicker" id="introKicker">INCOMING ROUTE // 404</p>
+    <div class="intro-orbit" aria-hidden="true">
+      <span class="intro-orbit-line orbit-one"></span>
+      <span class="intro-orbit-line orbit-two"></span>
+      <span class="intro-orbit-core"></span>
+      <strong class="intro-number">404</strong>
+      <span class="intro-crosshair"></span>
+    </div>
+    <p id="introTitle" class="intro-title">DESTINATION NOT FOUND</p>
+    <p class="intro-copy" id="introCopy" role="status" aria-live="polite">The requested route has gone silent. Locating the last surviving signal…</p>
+    <div class="intro-readout" aria-hidden="true">
+      <span>STATION <b id="introTx">LT-0000</b></span>
+      <span>FREQUENCY <b>404.4 MHz</b></span>
+    </div>
+    <div class="intro-progress" aria-hidden="true"><i></i></div>
+    <button class="intro-skip" id="skipIntro" type="button">SKIP INTRO <span aria-hidden="true">↗</span></button>
+  </div>
+  <div class="intro-flash" aria-hidden="true"></div>
+</section>
+<main class="wrap" id="stage" data-state="searching" tabindex="-1">
+
+  <section class="intro">
+    <p class="station">Station <span id="tx">LT-0000</span> is off the air</p>
+    <h1>The Last Transmission</h1>
+    <p class="lede"><strong>404.</strong> Nothing lives at <code id="path">this address</code>. One frequency is still transmitting. Turn the dial, or use the arrow keys, until the static clears.</p>
+    <a class="home" href="/">RETURN TO MY UNIVERSE</a>
+  </section>
+
+  <section class="receiver" aria-label="Receiver">
+    <div class="rig" aria-hidden="true">
+      <div class="deco">
+        <img class="planet" src="/404-assets/planet.svg" alt="" width="300" height="300">
+        <img class="portal" src="/404-assets/portal.svg" alt="" width="460" height="460">
+      </div>
+      <img class="fallback" src="/404-assets/receiver.svg" alt="" width="320" height="230">
+      <div class="tilt"><div class="bob"><div class="box">
+        <i class="antenna" aria-hidden="true"></i>
+        <div class="face front">
+          <div class="scale"><b class="needle"></b></div>
+          <div class="screen"><span id="lcd">400.0</span><small>MHz</small></div>
+          <div class="grille"></div>
+          <i class="led"></i><i class="led led2"></i>
+          <div class="knob"></div>
+        </div>
+        <div class="face back"></div><div class="face left"></div><div class="face right"></div>
+        <div class="face top"></div><div class="face bottom"></div>
+      </div></div></div>
+      <div class="shadow"></div>
+    </div>
+
+    <div class="console">
+      <div class="tuner">
+        <button class="step" type="button" data-d="-0.1" aria-label="Tune down 0.1 megahertz">&minus;</button>
+        <div class="dialbox">
+          <label for="dial">Frequency <span id="freq">400.0</span> MHz</label>
+          <input id="dial" type="range" min="380" max="430" step="0.1" value="400" aria-describedby="status">
+        </div>
+        <button class="step" type="button" data-d="0.1" aria-label="Tune up 0.1 megahertz">+</button>
+      </div>
+      <div class="meter" role="meter" aria-label="Signal strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <div class="tools">
+        <span class="badge" id="badge" aria-hidden="true">No carrier</span>
+        <button type="button" class="tool" id="ping" aria-describedby="status">Ping antenna</button>
+        <button type="button" class="tool" id="sound" aria-pressed="false">Sound: off</button>
+      </div>
+      <p id="status" role="status">No signal. Turn the dial and listen for a carrier.</p>
+      <noscript><p>Tuning needs JavaScript. The way home still works.</p></noscript>
+    </div>
+  </section>
+
+  <section class="log" aria-labelledby="log-h">
+    <h2 id="log-h">Incoming transmission</h2>
+    <canvas id="wave" width="720" height="128" aria-hidden="true"></canvas>
+    <ol class="frags" id="frags">
+      <li><span class="g" data-text="— this is {tx}, still on the air. If you can hear us, the signal survived.">— this is the station, still on the air. If you can hear us, the signal survived.</span></li>
+      <li><span class="g" data-text="Power failing. Every address we served has gone dark. Even {path}.">Power failing. Every address we served has gone dark. Even this one.</span></li>
+      <li><span class="g">We left the antenna raised for whoever came looking. You came looking.</span></li>
+      <li><span class="g">Don't stay on this frequency. Go home, and keep the signal alive. End of transmission.</span></li>
+    </ol>
+    <div id="heard" class="sr" role="log" aria-live="polite" aria-label="Recovered fragments"></div>
+    <div class="actions">
+      <button type="button" id="replay" hidden>Replay broadcast</button>
+      <button type="button" id="reset">Reset station</button>
+    </div>
+    <details class="stationlog" id="slog" hidden>
+      <summary>Station log</summary>
+      <ol>
+        <li>02:14 Main power lost. Running on the reserve cell.</li>
+        <li>02:31 Carrier held at 404.4 MHz, on a channel nobody else was using.</li>
+        <li>02:47 One request still queued from <code id="origin">an unknown address</code>. No page to give it.</li>
+      </ol>
+    </details>
+  </section>
+
+</main>
+<div class="dust" aria-hidden="true"></div>
+<div class="static" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<script src="/404.js" defer></script>
+</body>
+</html>
